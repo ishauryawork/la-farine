@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Admin — La Farine</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&family=Lora:wght@500&display=swap" rel="stylesheet" />
+<style>
+:root{--cream:#FAF6EF;--espresso:#4A2C17;--caramel:#C8732A;--gold:#D4A847;--wheat:#F5EDD8;--umber:#3B1F10;--radius:12px;--radius-pill:50px}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:62.5%}
+body{font-family:'Nunito Sans',sans-serif;font-size:1.6rem;color:rgba(0,0,0,.87);background:var(--cream);line-height:1.5}
+a{color:var(--caramel);text-decoration:none}
+a:hover{text-decoration:underline}
+.btn{display:inline-flex;align-items:center;gap:.6rem;border-radius:var(--radius-pill);padding:7px 16px;font-size:1.4rem;font-weight:600;border:none;cursor:pointer;transition:all .2s ease;text-decoration:none}
+.btn:active{transform:scale(.95)}
+.btn--primary{background:var(--caramel);color:#fff}
+.btn--outlined{background:transparent;border:1.5px solid var(--caramel);color:var(--caramel)}
+.btn--danger{background:#e74c3c;color:#fff}
+.btn--sm{font-size:1.2rem;padding:4px 12px}
+.btn--full{width:100%;justify-content:center}
+input,textarea,select{padding:1rem 1.2rem;border:1px solid #ddd;border-radius:8px;font-size:1.4rem;font-family:inherit;width:100%}
+input:focus,textarea:focus{outline:2px solid var(--caramel);border-color:transparent}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:var(--radius);overflow:hidden;box-shadow:0 0 .5px rgba(0,0,0,.14),0 1px 1px rgba(0,0,0,.24)}
+th,td{padding:1.2rem 1.6rem;text-align:left;font-size:1.3rem}
+th{background:var(--wheat);font-weight:600;color:var(--espresso);text-transform:uppercase;font-size:1.1rem;letter-spacing:.05em}
+tr:not(:last-child) td{border-bottom:1px solid #f0f0f0}
+.admin-layout{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+.sidebar{background:var(--espresso);color:#fff;padding:2.4rem 1.6rem}
+.sidebar h2{font-family:Lora,serif;font-size:2rem;margin-bottom:2.4rem;color:var(--gold)}
+.sidebar a{display:block;padding:1rem 1.2rem;border-radius:8px;color:rgba(255,255,255,.7);font-size:1.4rem;margin-bottom:.4rem}
+.sidebar a:hover{background:rgba(255,255,255,.1);color:#fff;text-decoration:none}
+.sidebar a.active{background:rgba(255,255,255,.15);color:#fff;font-weight:600}
+.main{padding:3.2rem}
+.main h1{font-family:Lora,serif;font-size:2.4rem;color:var(--espresso);margin-bottom:2.4rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1.6rem;margin-bottom:3.2rem}
+.stat-card{background:#fff;padding:2rem;border-radius:var(--radius);box-shadow:0 0 .5px rgba(0,0,0,.14),0 1px 1px rgba(0,0,0,.24)}
+.stat-card .num{font-size:3.2rem;font-weight:700;color:var(--caramel)}
+.stat-card .lab{font-size:1.3rem;color:rgba(0,0,0,.58);margin-top:.4rem}
+.form-group{margin-bottom:1.6rem}
+.form-group label{display:block;font-size:1.3rem;font-weight:600;margin-bottom:.4rem;color:var(--espresso)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:9999;padding:2rem}
+.modal-content{background:#fff;border-radius:var(--radius);padding:3.2rem;max-width:600px;width:100%;max-height:80vh;overflow-y:auto}
+.modal-content h2{font-family:Lora,serif;font-size:2rem;color:var(--espresso);margin-bottom:2rem}
+.modal-actions{display:flex;gap:1.2rem;justify-content:flex-end;margin-top:2rem}
+.status-badge{display:inline-block;padding:.3rem .8rem;border-radius:99px;font-size:1.2rem;font-weight:600}
+.status-pending{background:#fff3cd;color:#856404}
+.status-confirmed{background:#cce5ff;color:#004085}
+.status-preparing{background:#d4edda;color:#155724}
+.status-delivered{background:#d1ecf1;color:#0c5460}
+.status-cancelled{background:#f8d7da;color:#721c24}
+.login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--cream)}
+.login-card{background:#fff;padding:4rem;border-radius:var(--radius);box-shadow:0 0 .5px rgba(0,0,0,.14),0 1px 1px rgba(0,0,0,.24);max-width:400px;width:100%}
+.login-card h1{font-family:Lora,serif;font-size:2.8rem;color:var(--espresso);margin-bottom:.8rem;text-align:center}
+.login-card p{text-align:center;color:rgba(0,0,0,.58);margin-bottom:2.4rem}
+.error-msg{color:#e74c3c;font-size:1.3rem;margin-top:.8rem;display:none}
+.table-actions{display:flex;gap:0.8rem;margin-bottom:1.6rem;align-items:center;justify-content:space-between}
+.search-input{max-width:280px}
+.page{display:none}
+.page--active{display:block}
+.card{background:#fff;padding:2.4rem;border-radius:var(--radius);box-shadow:0 0 .5px rgba(0,0,0,.14),0 1px 1px rgba(0,0,0,.24);margin-bottom:2.4rem}
+.mb-3{margin-bottom:1.6rem}
+.mt-3{margin-top:1.6rem}
+.text-center{text-align:center}
+@media(max-width:768px){.admin-layout{grid-template-columns:1fr}.sidebar{display:none}.sidebar--open{display:block;position:fixed;inset:0;z-index:100}.main{padding:2rem 1.6rem}.form-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="login-screen" class="login-screen">
+  <div class="login-card">
+    <h1>La Farine</h1>
+    <p>Admin panel — sign in to manage your bakery</p>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" id="admin-email" />
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="admin-password" />
+    </div>
+    <p class="error-msg" id="login-error"></p>
+    <button class="btn btn--primary btn--full" id="login-btn">Sign In</button>
+  </div>
+</div>
+
+<div id="admin-app" style="display:none">
+  <div class="admin-layout">
+    <nav class="sidebar" id="sidebar">
+      <h2>La Farine</h2>
+      <a href="#" data-page="dashboard" class="active">Dashboard</a>
+      <a href="#" data-page="orders">Orders</a>
+      <a href="#" data-page="products">Products</a>
+      <a href="#" data-page="blog">Blog Posts</a>
+      <a href="#" data-page="messages">Messages</a>
+      <a href="#" data-page="hours">Hours</a>
+      <a href="#" data-page="gallery">Gallery</a>
+      <a href="#" data-page="settings">Settings</a>
+      <hr style="border-color:rgba(255,255,255,.15);margin:2rem 0" />
+      <a href="/" target="_blank">View Site &nearr;</a>
+      <a href="#" id="admin-logout" style="color:#e74c3c">Logout</a>
+    </nav>
+    <main class="main">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem">
+        <h1 id="page-title">Dashboard</h1>
+        <button class="btn btn--outlined btn--sm" id="sidebar-toggle" style="display:none">Menu</button>
+      </div>
+
+      <div id="page-dashboard" class="page page--active">
+        <div class="stats" id="stats-container">
+          <div class="stat-card"><div class="num" id="stat-orders">—</div><div class="lab">Total Orders</div></div>
+          <div class="stat-card"><div class="num" id="stat-pending">—</div><div class="lab">Pending</div></div>
+          <div class="stat-card"><div class="num" id="stat-revenue">—</div><div class="lab">Revenue (₹)</div></div>
+          <div class="stat-card"><div class="num" id="stat-messages">—</div><div class="lab">Unread Messages</div></div>
+        </div>
+        <div class="card"><h3 style="font-family:Lora;font-size:1.8rem;color:var(--espresso);margin-bottom:1.6rem">Recent Orders</h3><div id="recent-orders"><p class="text-center" style="color:rgba(0,0,0,.58);padding:2rem">Loading...</p></div></div>
+      </div>
+
+      <div id="page-orders" class="page">
+        <div class="table-actions">
+          <select id="order-status-filter" style="width:auto"><option value="">All</option><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="preparing">Preparing</option><option value="delivered">Delivered</option><option value="cancelled">Cancelled</option></select>
+        </div>
+        <table><thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th><th>Payment</th><th>Date</th><th></th></tr></thead><tbody id="orders-table-body"></tbody></table>
+      </div>
+
+      <div id="page-products" class="page">
+        <div class="table-actions"><button class="btn btn--primary" id="add-product-btn">+ Add Product</button></div>
+        <table><thead><tr><th>Name</th><th>Category</th><th>Price</th><th>Available</th><th></th></tr></thead><tbody id="products-table-body"></tbody></table>
+      </div>
+
+      <div id="page-blog" class="page">
+        <div class="table-actions"><button class="btn btn--primary" id="add-post-btn">+ New Post</button></div>
+        <table><thead><tr><th>Title</th><th>Published</th><th>Date</th><th></th></tr></thead><tbody id="blog-table-body"></tbody></table>
+      </div>
+
+      <div id="page-messages" class="page">
+        <table><thead><tr><th>Name</th><th>Email</th><th>Message</th><th>Date</th><th></th></tr></thead><tbody id="messages-table-body"></tbody></table>
+      </div>
+
+      <div id="page-hours" class="page">
+        <div class="card"><div id="hours-list"></div><button class="btn btn--primary mt-3" id="save-hours-btn">Save Hours</button></div>
+      </div>
+
+      <div id="page-gallery" class="page">
+        <div class="table-actions"><button class="btn btn--primary" id="add-gallery-btn">+ Add Image</button></div>
+        <table><thead><tr><th>Image</th><th>Title</th><th>Category</th><th>Visible</th><th></th></tr></thead><tbody id="gallery-table-body"></tbody></table>
+      </div>
+
+      <div id="page-settings" class="page">
+        <div class="card" id="settings-form"></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div id="modal-container"></div>
+
+<script type="module">
+import { auth } from '../assets/auth.js';
+import { api } from '../assets/api.js';
+
+const API_BASE = '/api';
+
+async function apiReq(endpoint, opts = {}) {
+  const token = localStorage.getItem('lafarine_token');
+  const headers = { 'Content-Type': 'application/json', ...opts.headers };
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+  const res = await fetch(`${API_BASE}${endpoint}`, { ...opts, headers });
+  if (res.status === 204) return null;
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+
+function $(id) { return document.getElementById(id); }
+
+let currentUser = null;
+
+async function login() {
+  const email = $('admin-email').value;
+  const pass = $('admin-password').value;
+  try {
+    const data = await api.auth.login({ email, password: pass });
+    if (!data.user?.is_admin) throw new Error('Not an admin user');
+    currentUser = data.user;
+    showApp();
+  } catch (err) {
+    $('login-error').textContent = err.message;
+    $('login-error').style.display = '';
+  }
+}
+
+function showApp() {
+  $('login-screen').style.display = 'none';
+  $('admin-app').style.display = '';
+  loadDashboard();
+}
+
+async function checkAuth() {
+  const user = await auth.me();
+  if (!user || !user.is_admin) {
+    $('admin-app').style.display = 'none';
+    $('login-screen').style.display = 'flex';
+    return;
+  }
+  currentUser = user;
+  showApp();
+}
+
+$('login-btn').addEventListener('click', login);
+$('admin-password').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+
+$('admin-logout').addEventListener('click', () => auth.logout());
+
+document.querySelectorAll('.sidebar a[data-page]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    document.querySelectorAll('.sidebar a[data-page]').forEach(x => x.classList.remove('active'));
+    a.classList.add('active');
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('page--active'));
+    const page = $('page-' + a.dataset.page);
+    if (page) {
+      page.classList.add('page--active');
+      $('page-title').textContent = a.textContent.trim();
+      const loaders = { dashboard: loadDashboard, orders: loadOrders, products: loadProducts, blog: loadBlog, messages: loadMessages, hours: loadHours, gallery: loadGallery, settings: loadSettings };
+      if (loaders[a.dataset.page]) loaders[a.dataset.page]();
+    }
+  });
+});
+
+$('sidebar-toggle').addEventListener('click', () => $('sidebar').classList.toggle('sidebar--open'));
+
+async function loadDashboard() {
+  try {
+    const data = await api.admin.dashboard();
+    $('stat-orders').textContent = data.stats.totalOrders || 0;
+    $('stat-pending').textContent = data.stats.pendingOrders || 0;
+    $('stat-revenue').textContent = data.stats.totalRevenue ? (data.stats.totalRevenue / 100).toLocaleString('en-IN') : '0';
+    $('stat-messages').textContent = data.stats.unreadMessages || 0;
+
+    if (data.recentOrders && data.recentOrders.length) {
+      $('recent-orders').innerHTML = data.recentOrders.map(o => `
+        <div style="display:flex;justify-content:space-between;padding:.8rem 0;border-bottom:1px solid #f0f0f0">
+          <span style="font-weight:600">#${o.id.slice(0, 8).toUpperCase()}</span>
+          <span>₹${(o.total_cents / 100).toFixed(2)}</span>
+          <span class="status-badge status-${o.status}">${o.status}</span>
+        </div>
+      `).join('');
+    } else {
+      $('recent-orders').innerHTML = '<p class="text-center" style="color:rgba(0,0,0,.58);padding:2rem">No orders yet</p>';
+    }
+  } catch (err) {
+    console.error('Dashboard load error:', err);
+  }
+}
+
+async function loadOrders(filter) {
+  try {
+    const allOrders = await apiReq('/orders-list');
+    const filtered = filter ? allOrders.filter(o => o.status === filter) : allOrders;
+    $('orders-table-body').innerHTML = (filtered || []).map(o => `
+      <tr>
+        <td><strong>#${o.id.slice(0, 8).toUpperCase()}</strong></td>
+        <td>${o.delivery_address || 'N/A'}</td>
+        <td>₹${(o.total_cents / 100).toFixed(2)}</td>
+        <td><span class="status-badge status-${o.status}">${o.status}</span></td>
+        <td>${o.payment_status}</td>
+        <td>${new Date(o.created_at).toLocaleDateString('en-IN')}</td>
+        <td><button class="btn btn--sm btn--outlined" data-order-id="${o.id}" data-action="view-order">View</button></td>
+      </tr>
+    `).join('');
+    document.querySelectorAll('[data-action="view-order"]').forEach(b => {
+      b.addEventListener('click', () => showOrderDetail(b.dataset.orderId));
+    });
+  } catch (err) { console.error(err); }
+}
+
+$('order-status-filter').addEventListener('change', () => loadOrders($('order-status-filter').value));
+
+async function showOrderDetail(id) {
+  try {
+    const order = await apiReq(`/orders-get?id=${id}`);
+    const modal = document.getElementById('modal-container');
+    modal.innerHTML = `
+      <div class="modal" id="order-modal">
+        <div class="modal-content">
+          <h2>Order #${order.id.slice(0, 8).toUpperCase()}</h2>
+          <div class="form-group"><label>Status</label>
+            <select id="order-status-select">
+              <option value="pending" ${order.status === 'pending' ? 'selected' : ''}>Pending</option>
+              <option value="confirmed" ${order.status === 'confirmed' ? 'selected' : ''}>Confirmed</option>
+              <option value="preparing" ${order.status === 'preparing' ? 'selected' : ''}>Preparing</option>
+              <option value="out_for_delivery" ${order.status === 'out_for_delivery' ? 'selected' : ''}>Out for Delivery</option>
+              <option value="delivered" ${order.status === 'delivered' ? 'selected' : ''}>Delivered</option>
+              <option value="cancelled" ${order.status === 'cancelled' ? 'selected' : ''}>Cancelled</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Total</label><p>₹${(order.total_cents / 100).toFixed(2)} (Subtotal: ₹${(order.subtotal_cents / 100).toFixed(2)} + Delivery: ₹${(order.delivery_fee_cents / 100).toFixed(2)})</p></div>
+          <div class="form-group"><label>Payment</label><p>${order.payment_status} ${order.razorpay_payment_id ? `· ID: ${order.razorpay_payment_id}` : ''}</p></div>
+          ${order.delivery_address ? `<div class="form-group"><label>Delivery</label><p>${order.delivery_address}, ${order.delivery_city || ''} ${order.delivery_pincode || ''}</p></div>` : ''}
+          ${order.delivery_notes ? `<div class="form-group"><label>Notes</label><p>${order.delivery_notes}</p></div>` : ''}
+          ${order.order_items ? `<div class="form-group"><label>Items</label>${order.order_items.map(i => `<p>${i.product_name} × ${i.quantity} — ₹${(i.unit_price_cents * i.quantity / 100).toFixed(2)}</p>`).join('')}</div>` : ''}
+          <div class="modal-actions">
+            <button class="btn btn--outlined" id="order-modal-close">Close</button>
+            <button class="btn btn--primary" id="order-save-status">Save Status</button>
+            <button class="btn btn--danger" id="order-cancel-btn">Cancel Order</button>
+          </div>
+        </div>
+      </div>
+    `;
+    $('order-modal').addEventListener('click', e => { if (e.target === $('order-modal')) $('order-modal').remove(); });
+    $('order-modal-close').addEventListener('click', () => $('order-modal').remove());
+    $('order-save-status').addEventListener('click', async () => {
+      try {
+        const newStatus = $('order-status-select').value;
+        await apiReq(`/orders-status?id=${order.id}`, { method: 'PUT', body: JSON.stringify({ status: newStatus }) });
+        $('order-modal').remove();
+        loadOrders($('order-status-filter').value);
+      } catch (err) { alert(err.message); }
+    });
+    $('order-cancel-btn').addEventListener('click', async () => {
+      if (!confirm('Cancel this order?')) return;
+      try {
+        await apiReq(`/orders-status?id=${order.id}`, { method: 'PUT', body: JSON.stringify({ status: 'cancelled' }) });
+        $('order-modal').remove();
+        loadOrders($('order-status-filter').value);
+      } catch (err) { alert(err.message); }
+    });
+  } catch (err) { alert(err.message); }
+}
+
+async function loadProducts() {
+  try {
+    const products = await api.products.list();
+    $('products-table-body').innerHTML = (products || []).map(p => `
+      <tr>
+        <td><strong>${p.name}</strong></td>
+        <td>${p.category}</td>
+        <td>₹${(p.price_cents / 100).toFixed(2)}</td>
+        <td>${p.is_available ? '✓' : '✗'}</td>
+        <td><button class="btn btn--sm btn--outlined" data-product='${JSON.stringify(p).replace(/'/g, '&#39;')}' data-action="edit-product">Edit</button></td>
+      </tr>
+    `).join('');
+    document.querySelectorAll('[data-action="edit-product"]').forEach(b => {
+      b.addEventListener('click', () => showProductForm(JSON.parse(b.dataset.product)));
+    });
+  } catch (err) { console.error(err); }
+}
+
+$('add-product-btn').addEventListener('click', () => showProductForm(null));
+
+async function showProductForm(product) {
+  const isEdit = !!product;
+  const modal = $('modal-container');
+  modal.innerHTML = `
+    <div class="modal" id="product-modal">
+      <div class="modal-content">
+        <h2>${isEdit ? 'Edit Product' : 'Add Product'}</h2>
+        <div class="form-group"><label>Name</label><input id="pf-name" value="${isEdit ? product.name : ''}" /></div>
+        <div class="form-group"><label>Slug</label><input id="pf-slug" value="${isEdit ? product.slug : ''}" /></div>
+        <div class="form-group"><label>Category</label><select id="pf-cat"><option value="Breads" ${isEdit && product.category === 'Breads' ? 'selected' : ''}>Breads</option><option value="Pastries" ${isEdit && product.category === 'Pastries' ? 'selected' : ''}>Pastries</option><option value="Cakes" ${isEdit && product.category === 'Cakes' ? 'selected' : ''}>Cakes</option><option value="Drinks" ${isEdit && product.category === 'Drinks' ? 'selected' : ''}>Drinks</option><option value="Seasonal" ${isEdit && product.category === 'Seasonal' ? 'selected' : ''}>Seasonal</option></select></div>
+        <div class="form-row">
+          <div class="form-group"><label>Price (paise)</label><input id="pf-price" type="number" value="${isEdit ? product.price_cents : ''}" /></div>
+          <div class="form-group"><label>Available</label><select id="pf-avail"><option value="true" ${isEdit && product.is_available ? 'selected' : ''}>Yes</option><option value="false" ${isEdit && !product.is_available ? 'selected' : ''}>No</option></select></div>
+        </div>
+        <div class="form-group"><label>Image URL</label><input id="pf-img" value="${isEdit ? product.image_url || '' : ''}" /></div>
+        <div class="form-group"><label>Description</label><textarea id="pf-desc" rows="3">${isEdit ? product.description || '' : ''}</textarea></div>
+        <div class="modal-actions">
+          <button class="btn btn--outlined" id="product-modal-close">Cancel</button>
+          <button class="btn btn--primary" id="product-save">${isEdit ? 'Update' : 'Create'}</button>
+          ${isEdit ? '<button class="btn btn--danger" id="product-delete">Delete</button>' : ''}
+        </div>
+      </div>
+    </div>
+  `;
+  $('product-modal').addEventListener('click', e => { if (e.target === $('product-modal')) $('product-modal').remove(); });
+  $('product-modal-close').addEventListener('click', () => $('product-modal').remove());
+  $('product-save').addEventListener('click', async () => {
+    const data = {
+      name: $('pf-name').value, slug: $('pf-slug').value, category: $('pf-cat').value,
+      price_cents: parseInt($('pf-price').value), image_url: $('pf-img').value,
+      description: $('pf-desc').value, is_available: $('pf-avail').value === 'true'
+    };
+    try {
+      if (isEdit) await api.products.update(product.id, data);
+      else await api.products.create(data);
+      $('product-modal').remove();
+      loadProducts();
+    } catch (err) { alert(err.message); }
+  });
+  if (isEdit) {
+    $('product-delete').addEventListener('click', async () => {
+      if (!confirm('Delete this product?')) return;
+      try { await api.products.delete(product.id); $('product-modal').remove(); loadProducts(); }
+      catch (err) { alert(err.message); }
+    });
+  }
+}
+
+async function loadBlog() {
+  try {
+    const { api } = await import('../assets/api.js');
+    const posts = await api.blog.list();
+    const allPosts = posts || [];
+    $('blog-table-body').innerHTML = allPosts.map(p => `
+      <tr>
+        <td><strong>${p.title}</strong></td>
+        <td>${p.published ? '✓' : '✗'}</td>
+        <td>${p.published_at ? new Date(p.published_at).toLocaleDateString('en-IN') : '—'}</td>
+        <td><button class="btn btn--sm btn--outlined" data-post='${JSON.stringify(p).replace(/'/g, '&#39;')}' data-action="edit-post">Edit</button></td>
+      </tr>
+    `).join('');
+    document.querySelectorAll('[data-action="edit-post"]').forEach(b => {
+      b.addEventListener('click', () => showPostForm(JSON.parse(b.dataset.post)));
+    });
+  } catch (err) { console.error(err); }
+}
+
+$('add-post-btn').addEventListener('click', () => showPostForm(null));
+
+async function showPostForm(post) {
+  const isEdit = !!post;
+  const modal = $('modal-container');
+  modal.innerHTML = `
+    <div class="modal" id="post-modal">
+      <div class="modal-content">
+        <h2>${isEdit ? 'Edit Post' : 'New Post'}</h2>
+        <div class="form-group"><label>Title</label><input id="bp-title" value="${isEdit ? post.title : ''}" /></div>
+        <div class="form-group"><label>Slug</label><input id="bp-slug" value="${isEdit ? post.slug : ''}" /></div>
+        <div class="form-group"><label>Excerpt</label><textarea id="bp-excerpt" rows="2">${isEdit ? post.excerpt || '' : ''}</textarea></div>
+        <div class="form-group"><label>Content (HTML)</label><textarea id="bp-content" rows="6">${isEdit ? post.content || '' : ''}</textarea></div>
+        <div class="form-group"><label>Published</label><select id="bp-published"><option value="true" ${isEdit && post.published ? 'selected' : ''}>Yes</option><option value="false" ${isEdit && !post.published ? 'selected' : ''}>No</option></select></div>
+        <div class="modal-actions">
+          <button class="btn btn--outlined" id="post-modal-close">Cancel</button>
+          <button class="btn btn--primary" id="post-save">${isEdit ? 'Update' : 'Create'}</button>
+          ${isEdit ? '<button class="btn btn--danger" id="post-delete">Delete</button>' : ''}
+        </div>
+      </div>
+    </div>
+  `;
+  $('post-modal').addEventListener('click', e => { if (e.target === $('post-modal')) $('post-modal').remove(); });
+  $('post-modal-close').addEventListener('click', () => $('post-modal').remove());
+  $('post-save').addEventListener('click', async () => {
+    const data = {
+      title: $('bp-title').value, slug: $('bp-slug').value, excerpt: $('bp-excerpt').value,
+      content: $('bp-content').value, published: $('bp-published').value === 'true'
+    };
+    try {
+      const { api } = await import('../assets/api.js');
+      if (isEdit) await api.blog.update(post.id, data);
+      else { await api.blog.create(data); }
+      $('post-modal').remove();
+      loadBlog();
+    } catch (err) { alert(err.message); }
+  });
+  if (isEdit) {
+    $('post-delete').addEventListener('click', async () => {
+      if (!confirm('Delete this post?')) return;
+      try { const { api } = await import('../assets/api.js'); await api.blog.delete(post.id); $('post-modal').remove(); loadBlog(); }
+      catch (err) { alert(err.message); }
+    });
+  }
+}
+
+async function loadMessages() {
+  try {
+    const data = await apiReq('/messages-list');
+    $('messages-table-body').innerHTML = (data || []).map(m => `
+      <tr>
+        <td><strong>${m.name}</strong></td>
+        <td>${m.email}</td>
+        <td style="max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${m.message}</td>
+        <td>${new Date(m.created_at).toLocaleDateString('en-IN')}</td>
+        <td><button class="btn btn--sm ${m.is_read ? 'btn--outlined' : 'btn--primary'}" data-msg-id="${m.id}" data-action="toggle-read">${m.is_read ? 'Read' : 'Unread'}</button></td>
+      </tr>
+    `).join('');
+    document.querySelectorAll('[data-action="toggle-read"]').forEach(b => {
+      b.addEventListener('click', async () => {
+        try { await apiReq(`/messages-read?id=${b.dataset.msgId}`, { method: 'PUT' }); loadMessages(); }
+        catch (err) { console.error(err); }
+      });
+    });
+  } catch (err) { console.error(err); }
+}
+
+async function loadHours() {
+  try {
+    const data = await api.hours.get();
+    $('hours-list').innerHTML = (data || []).map(h => `
+      <div style="display:flex;gap:1.6rem;align-items:center;margin-bottom:1rem">
+        <span style="min-width:100px;font-weight:600">${h.day_name}</span>
+        <input type="time" class="hours-open" value="${h.open_time}" data-id="${h.id}" style="width:auto" />
+        <span>to</span>
+        <input type="time" class="hours-close" value="${h.close_time}" data-id="${h.id}" style="width:auto" />
+        <label style="font-size:1.3rem"><input type="checkbox" class="hours-closed" data-id="${h.id}" ${h.is_closed ? 'checked' : ''} /> Closed</label>
+      </div>
+    `).join('');
+  } catch (err) { console.error(err); }
+}
+
+$('save-hours-btn').addEventListener('click', async () => {
+  const updates = [];
+  document.querySelectorAll('.hours-open').forEach(el => updates.push({ id: el.dataset.id, open_time: el.value }));
+  document.querySelectorAll('.hours-close').forEach(el => { const u = updates.find(x => x.id === el.dataset.id); if (u) u.close_time = el.value; });
+  document.querySelectorAll('.hours-closed').forEach(el => { const u = updates.find(x => x.id === el.dataset.id); if (u) u.is_closed = el.checked; });
+  try {
+    for (const u of updates) await apiReq(`/hours-update?id=${u.id}`, { method: 'PUT', body: JSON.stringify(u) });
+    alert('Hours saved!');
+  } catch (err) { alert(err.message); }
+});
+
+async function loadGallery() {
+  try {
+    const data = await api.gallery.get();
+    $('gallery-table-body').innerHTML = (data || []).map(g => `
+      <tr>
+        <td><img src="${g.image_url}" alt="${g.title || ''}" style="width:48px;height:48px;border-radius:8px;object-fit:cover" /></td>
+        <td>${g.title || '—'}</td>
+        <td>${g.category || '—'}</td>
+        <td>${g.is_visible ? '✓' : '✗'}</td>
+        <td><button class="btn btn--sm btn--danger" data-gal-id="${g.id}" data-action="del-gallery">Delete</button></td>
+      </tr>
+    `).join('');
+    document.querySelectorAll('[data-action="del-gallery"]').forEach(b => {
+      b.addEventListener('click', async () => {
+        if (!confirm('Remove this image?')) return;
+        try { await apiReq(`/gallery-delete?id=${b.dataset.galId}`, { method: 'DELETE' }); loadGallery(); }
+        catch (err) { alert(err.message); }
+      });
+    });
+  } catch (err) { console.error(err); }
+}
+
+$('add-gallery-btn').addEventListener('click', () => {
+  const url = prompt('Image URL:');
+  if (!url) return;
+  const title = prompt('Title (optional):') || '';
+  const cat = prompt('Category (optional):') || '';
+  apiReq('/gallery-create', { method: 'POST', body: JSON.stringify({ image_url: url, title, category: cat, is_visible: true }) })
+    .then(() => loadGallery()).catch(err => alert(err.message));
+});
+
+async function loadSettings() {
+  try {
+    const data = await api.settings.get();
+    const keys = Object.keys(data);
+    $('settings-form').innerHTML = keys.map(k => `
+      <div class="form-group">
+        <label>${k.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}</label>
+        <input class="settings-input" data-key="${k}" value="${typeof data[k] === 'object' ? data[k].value || JSON.stringify(data[k]) : data[k]}" />
+      </div>
+    `).join('') + '<button class="btn btn--primary" id="save-settings">Save Settings</button>';
+    $('save-settings').addEventListener('click', async () => {
+      try {
+        const updates = {};
+        document.querySelectorAll('.settings-input').forEach(inp => {
+          const val = inp.value;
+          updates[inp.dataset.key] = { value: isNaN(val) ? val : Number(val) };
+        });
+        for (const [key, value] of Object.entries(updates)) {
+          await apiReq(`/settings-update?key=${key}`, { method: 'PUT', body: JSON.stringify({ value }) });
+        }
+        alert('Settings saved!');
+      } catch (err) { alert(err.message); }
+    });
+  } catch (err) { console.error(err); }
+}
+
+checkAuth();
+</script>
+</body>
+</html>

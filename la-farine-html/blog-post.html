@@ -7,7 +7,7 @@
   <meta name="description" content="Time is the only ingredient you can't rush. Here's what changes in the butter architecture between hour 12 and hour 48." />
   <link rel="stylesheet" href="assets/styles.css" />
 </head>
-<body>
+<body data-page="blog-post">
   <div class="announce">Free delivery on orders over ₹300 — <a href="order.html">Order fresh this morning</a></div>
 
   <nav class="nav">
@@ -116,7 +116,7 @@
   <span class="frap__badge" id="frap-badge">0</span>
   </a>
 
-  <script src="assets/app.js"></script>
+  <script type="module" src="/assets/dist/main.js"></script>
   <script type="module">
     import { loadBlogPost } from './assets/modules/dynamic-content.js';
     loadBlogPost('#blog-post-content');

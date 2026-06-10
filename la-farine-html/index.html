@@ -5,9 +5,42 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>La Farine — A neighborhood bakery in Gurgaon</title>
   <meta name="description" content="Twelve years of slow loaves, laminated butter, and the kind of coffee that pairs with a long Sunday. La Farine is a neighborhood bakery in Gurgaon, Haryana." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://checkout.razorpay.com" />
   <link rel="stylesheet" href="assets/styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Bakery",
+    "name": "La Farine",
+    "description": "A neighborhood bakery in Gurgaon serving slow loaves, laminated butter, and specialty coffee.",
+    "url": "https://lafarine.in",
+    "telephone": "+91-9876543210",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Sector 29, Gurgaon",
+      "addressLocality": "Gurgaon",
+      "addressRegion": "Haryana",
+      "postalCode": "122009",
+      "addressCountry": "IN"
+    },
+    "geo": {
+      "@type": "GeoCoordinates",
+      "latitude": 28.4595,
+      "longitude": 77.0266
+    },
+    "openingHoursSpecification": [
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday"], "opens": "07:00", "closes": "21:00" },
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Saturday","Sunday"], "opens": "08:00", "closes": "22:00" }
+    ],
+    "priceRange": "₹₹",
+    "servesCuisine": "Bakery",
+    "acceptsReservations": "False"
+  }
+  </script>
 </head>
-<body>
+<body data-page="index">
   <div class="announce">
     Free delivery on orders over ₹300 — <a href="order.html">Order fresh this morning</a>
   </div>
@@ -190,6 +223,15 @@
           <li><a href="blog.html">Cookbook</a></li>
         </ul>
       </div>
+      <div class="footer__col">
+        <h4>Legal</h4>
+        <ul>
+          <li><a href="privacy.html">Privacy Policy</a></li>
+          <li><a href="terms.html">Terms of Service</a></li>
+          <li><a href="refund.html">Refund Policy</a></li>
+          <li><a href="shipping.html">Shipping Policy</a></li>
+        </ul>
+      </div>
     </div>
     <div class="footer__bottom">
       <p>© 2026 La Farine Bakehouse. All rights reserved.</p>
@@ -214,6 +256,6 @@
     </div>
   </div>
 
-  <script src="assets/app.js"></script>
+  <script type="module" src="/assets/dist/main.js"></script>
 </body>
 </html>

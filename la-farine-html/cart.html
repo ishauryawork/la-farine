@@ -35,7 +35,7 @@
     .nav-cart-badge{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--caramel);color:#fff;font-size:1rem;font-weight:700;margin-left:.4rem}
   </style>
 </head>
-<body>
+<body data-page="cart">
   <div class="announce">Free delivery on orders over ₹300 — <a href="order.html">Checkout now</a></div>
 
   <nav class="nav">
@@ -125,7 +125,7 @@
     <span class="frap__badge" id="frap-badge">0</span>
   </a>
 
-  <script src="assets/app.js"></script>
+  <script type="module" src="/assets/dist/main.js"></script>
   <script type="module">
     import { cart } from './assets/cart.js';
 

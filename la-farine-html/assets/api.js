@@ -5,12 +5,29 @@ async function request(endpoint, options = {}) {
   const headers = { 'Content-Type': 'application/json', ...options.headers };
   if (token) headers['Authorization'] = `Bearer ${token}`;
 
-  const res = await fetch(`${API_BASE}${endpoint}`, { ...options, headers });
-  if (res.status === 204) return null;
+  try {
+    const res = await fetch(`${API_BASE}${endpoint}`, { ...options, headers });
+    if (res.status === 204) return null;
 
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
-  return data;
+    const data = await res.json();
+
+    if (!res.ok) {
+      const err = new Error(data.error || `Request failed (${res.status})`);
+      err.status = res.status;
+      err.endpoint = endpoint;
+      console.error(`[API] ${endpoint} → ${res.status}`, data.error || '');
+      throw err;
+    }
+
+    return data;
+  } catch (err) {
+    if (err.status) throw err;
+    console.error(`[API] ${endpoint} → network error`, err.message);
+    const networkErr = new Error('Network error. Please check your connection and try again.');
+    networkErr.isNetwork = true;
+    networkErr.endpoint = endpoint;
+    throw networkErr;
+  }
 }
 
 export const api = {

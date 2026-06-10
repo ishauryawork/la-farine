@@ -1,12 +1,33 @@
 import { api } from '../api.js';
 
+const FALLBACK_UI = `
+  <div style="text-align:center;padding:4rem 2rem;color:var(--text-soft)">
+    <p style="font-size:4rem;margin-bottom:1.6rem">🍞</p>
+    <p style="font-size:1.6rem;font-weight:600;margin-bottom:.8rem">Something went wrong</p>
+    <p style="font-size:1.4rem">Please try refreshing the page or contact us if this persists.</p>
+  </div>
+`;
+
+const EMPTY_UI = `
+  <div style="text-align:center;padding:4rem 2rem;color:var(--text-soft)">
+    <p style="font-size:1.4rem">Nothing to show here yet.</p>
+  </div>
+`;
+
+function showToast(msg, type = 'error') {
+  if (window.showToast) window.showToast(msg, type);
+}
+
 export async function loadProducts(containerSelector) {
   const container = document.querySelector(containerSelector);
   if (!container) return;
 
   try {
     const products = await api.products.list();
-    if (!products || products.length === 0) return;
+    if (!products || products.length === 0) {
+      container.innerHTML = EMPTY_UI;
+      return;
+    }
 
     container.innerHTML = products.map(p => `
       <div class="card" data-cat="${p.category}">
@@ -23,7 +44,9 @@ export async function loadProducts(containerSelector) {
       </div>
     `).join('');
   } catch (err) {
-    console.error('Failed to load products:', err);
+    console.error('[Dynamic] Failed to load products:', err);
+    container.innerHTML = FALLBACK_UI;
+    showToast('Failed to load products');
   }
 }
 
@@ -33,7 +56,10 @@ export async function loadBlogPosts(containerSelector) {
 
   try {
     const posts = await api.blog.list();
-    if (!posts || posts.length === 0) return;
+    if (!posts || posts.length === 0) {
+      container.innerHTML = EMPTY_UI;
+      return;
+    }
 
     container.innerHTML = posts.map(p => `
       <div class="card">
@@ -47,7 +73,9 @@ export async function loadBlogPosts(containerSelector) {
       </div>
     `).join('');
   } catch (err) {
-    console.error('Failed to load blog posts:', err);
+    console.error('[Dynamic] Failed to load blog posts:', err);
+    container.innerHTML = FALLBACK_UI;
+    showToast('Failed to load articles');
   }
 }
 
@@ -72,8 +100,9 @@ export async function loadBlogPost(containerSelector) {
       <div style="font-size:1.7rem;line-height:1.7;color:var(--text-soft);max-width:72rem">${post.content}</div>
     `;
   } catch (err) {
-    console.error('Failed to load blog post:', err);
-    container.innerHTML = '<p>Post not found.</p>';
+    console.error('[Dynamic] Failed to load blog post:', err);
+    container.innerHTML = FALLBACK_UI;
+    showToast('Failed to load article');
   }
 }
 
@@ -83,7 +112,10 @@ export async function loadTestimonials(containerSelector) {
 
   try {
     const testimonials = await api.testimonials.get();
-    if (!testimonials || testimonials.length === 0) return;
+    if (!testimonials || testimonials.length === 0) {
+      container.innerHTML = EMPTY_UI;
+      return;
+    }
 
     container.innerHTML = testimonials.map(t => `
       <div class="card" style="display:flex;flex-direction:column">
@@ -98,7 +130,8 @@ export async function loadTestimonials(containerSelector) {
       </div>
     `).join('');
   } catch (err) {
-    console.error('Failed to load testimonials:', err);
+    console.error('[Dynamic] Failed to load testimonials:', err);
+    container.innerHTML = FALLBACK_UI;
   }
 }
 
@@ -108,7 +141,10 @@ export async function loadGallery(containerSelector) {
 
   try {
     const images = await api.gallery.get();
-    if (!images || images.length === 0) return;
+    if (!images || images.length === 0) {
+      container.innerHTML = EMPTY_UI;
+      return;
+    }
 
     container.innerHTML = images.map(img => `
       <div class="gallery__item" data-cat="${img.category || 'All'}">
@@ -116,7 +152,9 @@ export async function loadGallery(containerSelector) {
       </div>
     `).join('');
   } catch (err) {
-    console.error('Failed to load gallery:', err);
+    console.error('[Dynamic] Failed to load gallery:', err);
+    container.innerHTML = FALLBACK_UI;
+    showToast('Failed to load gallery');
   }
 }
 
@@ -126,7 +164,10 @@ export async function loadHours(containerSelector) {
 
   try {
     const hours = await api.hours.get();
-    if (!hours || hours.length === 0) return;
+    if (!hours || hours.length === 0) {
+      container.innerHTML = EMPTY_UI;
+      return;
+    }
 
     container.innerHTML = hours.map(h => `
       <div class="hours__row">
@@ -135,7 +176,8 @@ export async function loadHours(containerSelector) {
       </div>
     `).join('');
   } catch (err) {
-    console.error('Failed to load hours:', err);
+    console.error('[Dynamic] Failed to load hours:', err);
+    container.innerHTML = FALLBACK_UI;
   }
 }
 
@@ -176,7 +218,8 @@ export async function loadProductDetail(containerSelector) {
       });
     });
   } catch (err) {
-    console.error('Failed to load product:', err);
-    container.innerHTML = '<p>Product not found.</p>';
+    console.error('[Dynamic] Failed to load product:', err);
+    container.innerHTML = FALLBACK_UI;
+    showToast('Failed to load product');
   }
 }

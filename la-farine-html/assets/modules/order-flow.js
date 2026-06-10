@@ -1,6 +1,7 @@
 import { auth } from '../auth.js';
 import { api } from '../api.js';
 import { cart } from '../cart.js';
+import { loadRazorpay } from '../main.js';
 
 export function initOrderFlow() {
   const form = document.querySelector('[data-order-form]');
@@ -143,10 +144,18 @@ export function initOrderFlow() {
     try {
       const orderData = await api.orders.create({
         items: items.map(i => ({ slug: i.slug, quantity: i.quantity })),
-        deliveryAddress, deliveryCity, deliveryPincode, deliveryPhone, deliveryNotes
+        type: document.querySelector('[data-opt-group="type"] .opt--active')?.dataset?.type || 'pickup',
+        customer_name: document.getElementById('delivery-name')?.value || '',
+        customer_phone: deliveryPhone,
+        delivery_address: deliveryAddress,
+        delivery_city: deliveryCity,
+        delivery_pincode: deliveryPincode,
+        delivery_notes: deliveryNotes
       });
 
-      const paymentData = await api.payments.createOrder(orderData.order.id);
+      const paymentData = await api.payments.create({ order_id: orderData.order.id });
+
+      await loadRazorpay();
 
       const options = {
         key: paymentData.keyId,
@@ -158,9 +167,9 @@ export function initOrderFlow() {
         handler: async function(response) {
           try {
             await api.payments.verify({
-              razorpayOrderId: response.razorpay_order_id,
-              razorpayPaymentId: response.razorpay_payment_id,
-              razorpaySignature: response.razorpay_signature
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature
             });
             cart.clear();
             if (form) form.style.display = 'none';
@@ -171,16 +180,17 @@ export function initOrderFlow() {
           }
         },
         prefill: { email: auth.getUser()?.email },
-        theme: { color: '#C8732A' },
-        modal: { ondismiss: function() { alert('Payment cancelled'); } }
+        theme: { color: '#233127' },
+        modal: {
+          ondismiss: function() {
+            alert('Payment cancelled. Your cart items are saved. You can retry when ready.');
+          }
+        }
       };
 
-      if (typeof Razorpay !== 'undefined') {
-        const rzp = new Razorpay(options);
-        rzp.open();
-      } else {
-        alert('Razorpay SDK not loaded. Please refresh the page.');
-      }
+      const Razorpay = window.Razorpay || await loadRazorpay();
+      const rzp = new Razorpay(options);
+      rzp.open();
     } catch (err) {
       alert('Error placing order: ' + err.message);
     }

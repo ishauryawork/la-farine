@@ -50,6 +50,18 @@ export function methodNotAllowed() {
   });
 }
 
+export function tooManyRequests(message = 'Too many requests', headers = {}) {
+  return {
+    statusCode: 429,
+    headers: {
+      'Content-Type': 'application/json',
+      'Retry-After': '60',
+      ...headers
+    },
+    body: JSON.stringify({ error: message })
+  };
+}
+
 export function serverError(error) {
   console.error('Server error:', error);
   return addCorsHeaders({

@@ -1,11 +1,16 @@
 import { handleCors } from '../lib/cors.js';
 import { getClient, getAdminClient } from '../lib/supabase.js';
-import { ok, badRequest, serverError } from '../lib/response.js';
+import { ok, badRequest, serverError, tooManyRequests } from '../lib/response.js';
 import { sendOrderConfirmation, sendAdminNotification } from '../lib/email.js';
+import { rateLimit, getClientKey } from '../lib/rate-limit.js';
 
 export async function handler(event, context) {
   const cors = handleCors(context);
   if (cors) return cors;
+
+  const ip = getClientKey(event);
+  const limit = rateLimit({ key: `payments-verify:${ip}`, max: 10, windowMs: 60_000 });
+  if (!limit.allowed) return tooManyRequests('Too many verification requests. Please wait.', limit.headers);
 
   try {
     const body = JSON.parse(event.body || '{}');
@@ -18,6 +23,7 @@ export async function handler(event, context) {
     }
 
     const razorpayKeySecret = process.env.RAZORPAY_KEY_SECRET;
+    if (!razorpayKeySecret) return badRequest('Payment not configured');
 
     const crypto = await import('crypto');
     const expectedSig = crypto
@@ -26,7 +32,7 @@ export async function handler(event, context) {
       .digest('hex');
 
     if (expectedSig !== razorpay_signature) {
-      return badRequest('Invalid signature');
+      return badRequest('Invalid payment signature');
     }
 
     const supabase = getClient();
@@ -38,6 +44,8 @@ export async function handler(event, context) {
       .single();
 
     if (!order) return badRequest('Order not found');
+    if (order.deleted_at) return badRequest('Order not found');
+    if (order.payment_status === 'paid') return ok({ message: 'Payment already verified', orderId: order.id });
 
     await supabase
       .from('orders')
@@ -48,7 +56,6 @@ export async function handler(event, context) {
       })
       .eq('id', order.id);
 
-    // Send emails in background
     const adminClient = getAdminClient();
     const { data: fullOrder } = await adminClient
       .from('orders')

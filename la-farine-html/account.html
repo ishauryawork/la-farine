@@ -21,7 +21,7 @@
     .status-badge--cancelled{background:#f8d7da;color:#721c24}
   </style>
 </head>
-<body>
+<body data-page="account">
   <div class="announce">Free local delivery on orders over ₹300 — <a href="order.html">Order fresh this morning</a></div>
 
   <nav class="nav">
@@ -128,7 +128,7 @@
   <span class="frap__badge" id="frap-badge">0</span>
   </a>
 
-  <script src="assets/app.js"></script>
+  <script type="module" src="/assets/dist/main.js"></script>
   <script type="module">
     import { auth } from './assets/auth.js';
     import { api } from './assets/api.js';

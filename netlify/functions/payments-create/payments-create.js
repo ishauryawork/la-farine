@@ -1,11 +1,16 @@
 import { handleCors } from '../lib/cors.js';
 import { getUserFromToken } from '../lib/auth.js';
 import { getClient } from '../lib/supabase.js';
-import { ok, unauthorized, badRequest, serverError } from '../lib/response.js';
+import { ok, unauthorized, badRequest, serverError, tooManyRequests } from '../lib/response.js';
+import { rateLimit, getClientKey } from '../lib/rate-limit.js';
 
 export async function handler(event, context) {
   const cors = handleCors(context);
   if (cors) return cors;
+
+  const ip = getClientKey(event);
+  const limit = rateLimit({ key: `payments-create:${ip}`, max: 5, windowMs: 60_000 });
+  if (!limit.allowed) return tooManyRequests('Too many payment requests. Please wait.', limit.headers);
 
   try {
     const user = await getUserFromToken(event.headers.authorization);
@@ -13,7 +18,7 @@ export async function handler(event, context) {
 
     const body = JSON.parse(event.body || '{}');
     const orderId = body.order_id || body.orderId;
-    if (!orderId) return badRequest('Order ID required');
+    if (!orderId || typeof orderId !== 'string') return badRequest('Valid order ID required');
 
     const supabase = getClient();
     const { data: order, error } = await supabase
@@ -24,13 +29,16 @@ export async function handler(event, context) {
       .single();
 
     if (error || !order) return badRequest('Order not found');
+    if (order.deleted_at) return badRequest('Order not found');
     if (order.payment_status === 'paid') return badRequest('Order already paid');
+    if (order.status === 'cancelled') return badRequest('Order was cancelled');
+    if (order.status === 'failed') return badRequest('Order failed');
 
     const razorpayKeyId = process.env.RAZORPAY_KEY_ID;
     const razorpayKeySecret = process.env.RAZORPAY_KEY_SECRET;
 
     if (!razorpayKeyId || !razorpayKeySecret) {
-      return badRequest('Payment not configured (no Razorpay keys)');
+      return badRequest('Payment not configured');
     }
 
     const auth = Buffer.from(`${razorpayKeyId}:${razorpayKeySecret}`).toString('base64');

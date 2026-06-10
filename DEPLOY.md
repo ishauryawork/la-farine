@@ -20,6 +20,7 @@ Set these in Netlify Dashboard → Site → Environment variables:
 | `RAZORPAY_KEY_ID` | Razorpay Dashboard → Settings → API Keys | Yes |
 | `RAZORPAY_KEY_SECRET` | Razorplay Dashboard → Settings → API Keys | Yes |
 | `RESEND_API_KEY` | Resend Dashboard → API Keys | Yes |
+| `ADMIN_EMAIL` | Admin notification email (fallback: hello@lafarine.in) | Yes |
 | `SITE_URL` | Your deployed Netlify URL | Yes |
 
 **Never commit `.env` to version control.**
@@ -75,8 +76,20 @@ Netlify will:
 1. Create account at https://razorpay.com
 2. Get API keys from Dashboard → Settings → API Keys
 3. Set `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` in Netlify env vars
-4. Configure webhook URL: `https://your-site.netlify.app/api/webhook`
+4. Configure webhook URL: `https://lafarine.in/api/webhook`
 5. Webhook events: `payment.captured`, `payment.failed`
+6. Idempotency is handled via `razorpay_payment_id` in `payments-webhook.js`
+
+### Razorpay Webhooks
+
+In Razorpay Dashboard → Settings → Webhooks, add:
+
+- URL: `https://lafarine.in/api/webhook`
+- Events:
+  - `payment.captured`
+  - `payment.failed`
+
+Note: `payments-webhook.js` already handles these events. Idempotency is already implemented.
 
 ## 6. Resend Setup
 
